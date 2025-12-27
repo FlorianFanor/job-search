@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <h2 class="h4 mb-0">Results</h2>
+      <div class="text-muted small">
+        {% if latest %}
+          Latest crawl: <strong>{{ latest.status }}</strong> (profile: {{ latest.profile_name }})
+        {% else %}
+          No crawl yet. <a href="/">Start one</a>.
+        {% endif %}
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-secondary" href="/">New crawl</a>
+      <a class="btn btn-outline-primary" href="/export.csv?q={{ filters.q }}&min_score={{ filters.min_score if filters.min_score is not none else '' }}&source={{ filters.source }}&remote={{ filters.remote }}">Export CSV</a>
+    </div>
+  </div>
+
+  <form method="get" action="/results" class="card card-body shadow-sm mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label">Search</label>
+        <input class="form-control" name="q" value="{{ filters.q }}" placeholder="python, fastapi, company name..." />
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Min score</label>
+        <input class="form-control" name="min_score" value="{{ filters.min_score if filters.min_score is not none else '' }}" placeholder="0.35" />
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Source</label>
+        <select class="form-select" name="source">
+          <option value="" {% if not filters.source %}selected{% endif %}>All</option>
+          {% for s in sources %}
+            <option value="{{ s }}" {% if filters.source == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Remote</label>
+        <select class="form-select" name="remote">
+          <option value="" {% if filters.remote == "" %}selected{% endif %}>Any</option>
+          <option value="true" {% if filters.remote == "true" %}selected{% endif %}>Remote</option>
+          <option value="false" {% if filters.remote == "false" %}selected{% endif %}>Not remote</option>
+        </select>
+      </div>
+      <div class="col-12 mt-2">
+        <button class="btn btn-primary" type="submit">Apply</button>
+        <a class="btn btn-link" href="/results">Reset</a>
+      </div>
+    </div>
+  </form>
+
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle">
+        <thead class="table-light">
+          <tr>
+            <th style="width: 6rem;">Score</th>
+            <th>Title</th>
+            <th style="width: 12rem;">Source</th>
+            <th style="width: 7rem;">Remote</th>
+            <th style="width: 14rem;">Posted</th>
+            <th style="width: 8rem;">Link</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for j in jobs %}
+            <tr>
+              <td><span class="badge text-bg-primary">{{ "%.2f"|format(j.score or 0) }}</span></td>
+              <td>
+                <a href="/job/{{ j.id }}"><strong>{{ j.title or "(no title)" }}</strong></a>
+                <div class="text-muted small text-truncate" style="max-width: 52rem;">{{ j.summary or "" }}</div>
+              </td>
+              <td>{{ j.source or "" }}</td>
+              <td>
+                {% if j.remote %}
+                  <span class="badge text-bg-success">yes</span>
+                {% else %}
+                  <span class="badge text-bg-secondary">no</span>
+                {% endif %}
+              </td>
+              <td class="small">{{ j.posted_at or "" }}</td>
+              <td><a class="btn btn-sm btn-outline-secondary" href="{{ j.url }}" target="_blank" rel="noreferrer">Open</a></td>
+            </tr>
+          {% endfor %}
+          {% if jobs|length == 0 %}
+            <tr>
+              <td colspan="6" class="text-center text-muted py-4">No jobs match these filters yet.</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

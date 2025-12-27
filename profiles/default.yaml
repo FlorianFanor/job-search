@@ -1,0 +1,37 @@
+name: default
+
+# These are weighted heavily. If one is missing, it doesn't hard-fail, it just scores lower.
+must_have_keywords:
+  - python
+  - fastapi
+  - backend
+
+# These add smaller boosts.
+nice_to_have_keywords:
+  - aws
+  - postgres
+  - docker
+  - kubernetes
+
+# If any of these are present, the score is penalized.
+exclude_keywords:
+  - "senior director"
+  - "vp"
+  - "sales"
+
+# Used for simple location matching (optional).
+location_keywords:
+  - remote
+  - usa
+  - united states
+
+remote_only: true
+
+# Jobs below this score are still stored, but default UI filters them out.
+min_score: 0.35
+
+# Crawl limits (sane defaults)
+max_items_per_source: 150
+fetch_job_pages: true
+http_timeout_seconds: 20
+user_agent: "job-search-crawler-dashboard/0.1 (+local)"

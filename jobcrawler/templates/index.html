@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <h2 class="h4 mb-0">Start a crawl</h2>
+        <a class="btn btn-sm btn-outline-secondary" href="/results">View results</a>
+      </div>
+
+      <form method="post" action="/crawl" class="card card-body shadow-sm">
+        <div class="mb-3">
+          <label class="form-label">Profile (YAML)</label>
+          <textarea name="profile_yaml" class="form-control font-monospace" rows="16" spellcheck="false">{{ profile_yaml }}</textarea>
+          <div class="form-text">
+            Edit keywords/min_score/remote_only. This gets saved to <code>profiles/active.yaml</code>.
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Custom RSS feeds (optional, one per line)</label>
+          <textarea name="custom_rss_urls" class="form-control font-monospace" rows="4" spellcheck="false" placeholder="https://example.com/jobs.rss"></textarea>
+        </div>
+
+        <button class="btn btn-primary" type="submit">Start crawl</button>
+        <div class="form-text mt-2">
+          Crawls run in the background. Keep this tab open and the status will update.
+        </div>
+      </form>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card card-body shadow-sm mb-3">
+        <h3 class="h6">Default sources</h3>
+        <ul class="mb-0 small">
+          {% for s in default_sources %}
+            <li><strong>{{ s.name }}</strong> — <code>{{ s.url }}</code></li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="card card-body shadow-sm" id="status-card">
+        <div class="d-flex align-items-center justify-content-between">
+          <h3 class="h6 mb-0">Latest crawl</h3>
+          <span class="badge text-bg-secondary" id="crawl-status">
+            {% if latest %}{{ latest.status }}{% else %}none{% endif %}
+          </span>
+        </div>
+        <div class="small mt-2" id="crawl-stats">
+          {% if latest and latest.stats %}
+            <div><strong>Profile:</strong> {{ latest.profile_name }}</div>
+            <div><strong>Jobs upserted:</strong> {{ latest.stats.get("jobs_upserted", 0) }}</div>
+            <div><strong>Items seen:</strong> {{ latest.stats.get("items_seen", 0) }}</div>
+            <div><strong>Errors:</strong> {{ latest.stats.get("errors", 0) }}</div>
+          {% else %}
+            <div>No crawl yet.</div>
+          {% endif %}
+        </div>
+        <div class="mt-3">
+          <a class="btn btn-sm btn-outline-primary" href="/results">Open results</a>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    window.JOBCRAWLER_POLL_STATUS = true;
+  </script>
+{% endblock %}
